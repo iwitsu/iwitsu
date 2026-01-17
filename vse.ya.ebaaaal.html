@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Здарова заебал) | 12 Категорий</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --highlight: #e94560;
+            --text: #f1f1f1;
+            --correct: #4CAF50;
+            --incorrect: #f44336;
+            --timer: #ff9800;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: rgba(25, 25, 35, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5),
+                        0 0 0 1px rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 1000px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header {
+            background: linear-gradient(90deg, var(--accent), var(--highlight));
+            padding: 25px;
+            text-align: center;
+            border-bottom: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+            color: white;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--highlight);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .timer-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 2px solid var(--timer);
+        }
+
+        .timer {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--timer);
+            font-family: monospace;
+        }
+
+        .timer.warning { animation: pulse 1s infinite; color: #ff9800; }
+        .timer.danger { animation: pulse 0.5s infinite; color: #f44336; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .categories-screen {
+            padding: 30px;
+        }
+
+        .categories-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: var(--highlight);
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .category-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--highlight);
+            box-shadow: 0 10px 20px rgba(233, 69, 96, 0.2);
+        }
+
+        .category-card.selected {
+            background: rgba(233, 69, 96, 0.2);
+            border-color: var(--highlight);
+            transform: translateY(-3px);
+        }
+
+        .category-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .category-count {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-bottom: 15px;
+        }
+
+        .quiz-container {
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .question-box {
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            color: var(--highlight);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question {
+            font-size: 1.6rem;
+            line-height: 1.5;
+            margin: 25px 0;
+            min-height: 80px;
+            font-weight: 500;
+        }
+
+        .points-badge {
+            background: var(--highlight);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            backdrop-filter: blur(5px);
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: var(--accent);
+            border-color: var(--highlight);
+        }
+
+        .option.correct {
+            background: var(--correct);
+            border-color: var(--correct);
+            color: white;
+        }
+
+        .option.incorrect {
+            background: var(--incorrect);
+            border-color: var(--incorrect);
+            color: white;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 16px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--accent), var(--highlight));
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(233, 69, 96, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--highlight));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .rules-screen {
+            padding: 30px;
+            display: none;
+        }
+
+        .rules-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: var(--highlight);
+        }
+
+        .rules-content {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .rules-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .rules-list li {
+            margin-bottom: 15px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .rules-list li:before {
+            content: "•";
+            color: var(--highlight);
+            font-size: 1.5rem;
+            position: absolute;
+            left: 0;
+            top: -5px;
+        }
+
+        .warning-note {
+            background: rgba(233, 69, 96, 0.2);
+            border-left: 4px solid var(--highlight);
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-style: italic;
+            font-weight: bold;
+        }
+
+        .result-screen {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .result-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--highlight);
+        }
+
+        .final-score {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--highlight), #ff9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .result-stat {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 150px;
+        }
+
+        .combo-indicator {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .combo-active {
+            display: flex;
+            animation: slideIn 0.5s ease;
+        }
+
+        .combo-count {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffeb3b;
+        }
+
+        .time-up {
+            text-align: center;
+            color: #f44336;
+            font-weight: bold;
+            margin: 20px 0;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2rem; }
+            .categories-grid { grid-template-columns: 1fr; }
+            .question { font-size: 1.3rem; }
+            .buttons { flex-direction: column; }
+            .result-stats { flex-direction: column; align-items: center; }
+            .result-stat { width: 100%; max-width: 250px; }
+            .stats { grid-template-columns: 1fr; }
+            .timer-container { position: relative; margin: 10px auto; width: fit-content; }
+        }
+    </style>
+</head>
+<body>
+    <div class="combo-indicator" id="combo-indicator">
+        <div class="combo-count" id="combo-count">x1.0</div>
+        <div>КОМБО!</div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Здарова заебал)</h1>
+            <div class="subtitle" id="subtitle">8 категорий • 40 вопросов • 60 секунд на ответ</div>
+            
+            <div class="timer-container">
+                <div class="timer" id="timer">60</div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-value" id="score">0</div>
+                <div class="stat-label">Хуев в жопе</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="category-count">1/12</div>
+                <div class="stat-label">Категория</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="question-count">0/5</div>
+                <div class="stat-label">Вопрос в категории</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="total-correct">0</div>
+                <div class="stat-label">Правильных ответов</div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+        </div>
+
+        <div id="rules-screen" class="rules-screen">
+            <h2 class="rules-title">Правила викторины</h2>
+            <div class="rules-content">
+                <ul class="rules-list">
+                    <li><strong>12 категорий</strong> по 5 вопросов в каждой</li>
+                    <li><strong>60 секунд</strong> на каждый вопрос</li>
+                    <li>Баллы за вопросы: <strong>100, 200, 300, 400, 500</strong></li>
+                    <li>Комбо-система: <strong>×1.5 баллов</strong> за 3 правильных ответа подряд</li>
+                    <li>Нет штрафов за неправильные ответы</li>
+                    <li>Можно пропускать вопросы (0 баллов)</li>
+                    <li>Можно менять категории в любой момент</li>
+                </ul>
+                
+                <div class="warning-note">
+                    Внимание: данная викторина создавалась под амф. веществами и наша компания "ООО тсосите" не несет ответственность за ваше псих. здоровье
+                </div>
+            </div>
+            <div class="buttons">
+                <button class="btn-primary" id="back-from-rules-btn">Вернуться к выбору категорий</button>
+            </div>
+        </div>
+
+        <div id="categories-screen" class="categories-screen">
+            <h2 class="categories-title">Выберите категорию</h2>
+            <div class="categories-grid" id="categories-grid"></div>
+            <div class="buttons">
+                <button class="btn-primary" id="start-btn">Начать викторину</button>
+                <button class="btn-secondary" id="rules-btn">Правила</button>
+            </div>
+        </div>
+
+        <div id="quiz-screen" class="quiz-container" style="display: none;">
+            <div class="question-box">
+                <div class="question-number">
+                    <span id="question-number">Вопрос 1 из 5</span>
+                    <span class="points-badge" id="points-badge">100 баллов</span>
+                </div>
+                <div class="question" id="question">Текст вопроса...</div>
+            </div>
+
+            <div class="options" id="options"></div>
+
+            <div id="time-up-message" class="time-up" style="display: none;">
+                Время вышло! Переходим к следующему вопросу...
+            </div>
+
+            <div class="buttons">
+                <button class="btn-secondary" id="back-btn">Назад к категориям</button>
+                <button class="btn-primary" id="next-btn">Следующий вопрос</button>
+                <button class="btn-secondary" id="restart-btn">Начать заново</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="result-screen" style="display: none;">
+            <h2 class="result-title">Викторина завершена!</h2>
+            <div class="final-score" id="final-score">0/500</div>
+            
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="stat-value" id="correct-answers">0</div>
+                    <div class="stat-label">Правильных ответов</div>
+                </div>
+                <div class="result-stat">
+                    <div class="stat-value" id="time-spent">0с</div>
+                    <div class="stat-label">Общее время</div>
+                </div>
+                <div class="result-stat">
+                    <div class="stat-value" id="average-time">0с</div>
+                    <div class="stat-label">Среднее время на вопрос</div>
+                </div>
+                <div class="result-stat">
+                    <div class="stat-value" id="max-combo">0</div>
+                    <div class="stat-label">Максимальное комбо</div>
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button class="btn-primary" id="play-again-btn">Играть ещё раз</button>
+                <button class="btn-secondary" id="change-category-btn">Выбрать другую категорию</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ======================= КОНФИГУРАЦИЯ =======================
+        const CONFIG = {
+            timePerQuestion: 60,
+            comboThreshold: 3,
+            comboMultiplier: 1.5
+        };
+
+        // ======================= ДАННЫЕ ВИКТОРИНЫ =======================
+        const quizData = {
+            'Аниме': [
+                { question: "Какая максимальная скорость Коро-сенсея из 'Класса убийц'?", options: ["Скорость звука", "20 махов", "Скорость света", "100 км/ч"], correct: 1, points: 100 },
+                { question: "Какой объект защищает главный герой в аниме 'Последний серафим'?", options: ["Город-убежище", "Древний артефакт", "Сиротский приют", "Лунную базу"], correct: 2, points: 200 },
+                { question: "Сколько этажей было в аниме 'Ангел кровопролития' (Blood-C)?", options: ["10 этажей", "13 этажей", "7 этажей", "5 этажей"], correct: 2, points: 300 },
+                { question: "Сколько 'фаз' имеет трансформация в аниме 'Блич' при использовании банкая?", options: ["2 фазы", "3 фазы", "4 фазы", "Зависит от персонажа"], correct: 1, points: 400 },
+                { question: "Кто автор манги 'Тетрадь смерти' (Death Note)?", options: ["Масаси Кишимото", "Эйитиро Ода", "Хироюки Саваи", "Цугуми Ооба"], correct: 3, points: 500 }
+            ],
+            'Тетрадь смерти': [
+                { question: "Какое настоящее полное имя L?", options: ["Его имя никогда не раскрывалось полностью в сюжете", "Л Лоулайт", "Эл Райт", "Имя известно только Ватами и засекречено"], correct: 1, points: 100 },
+                { question: "Почему Рюк испытывает такую сильную тягу к яблокам в мире людей?", options: ["Яблоки содержат элемент, отсутствующий в мире богов смерти, вызывающий у них эйфорию", "Это психосоматическая зависимость, развившаяся после первого контакта с человеческим миром", "Яблоки временно восстанавливают его силы, истощающиеся в человеческом мире", "Это ритуальная пища, необходимая для поддержания физической формы в чужом измерении"], correct: 0, points: 200 },
+                { question: "Какой из этих пунктов НЕ является настоящим правилом Тетради смерти?", options: ["Если причину смерти не указать в течение 40 секунд, человек умрёт от сердечного приступа", "Владелец тетради может обменять половину оставшейся жизни на глаза бога смерти", "Если имя записать неправильно 4 раза подряд, тот человек станет невосприимчив к тетради", "Тетрадь не действует на людей младше 780 дней от роду"], correct: 2, points: 300 },
+                { question: "Какой титул/должность занимал Лайт Ягами в финале истории?", options: ["Директор Национального полицейского агентства Японии", "Бог нового мира, правящий из тени", "Официальный преемник L и глава Особой операции", "Лидер организации Кира, скрывающийся от правосудия"], correct: 1, points: 400 },
+                { question: "Какой конкретный технический метод и оборудование использовал L для первого анонимного контакта через телевидение?", options: ["Аналоговый голосовой синтезатор Yamaha VQC-10, подключённый к основной частоте вещания NHK через спутник JCSAT-3", "Цифровой аватар с алгоритмически сгенерированной речью на основе нейросети, взломавшей телевизионные сигналы", "Предварительно записанная кассета с искажённым голосом, переданная через региональные телецентры одновременно", "Модифицированный полицейский ретранслятор, создававший эффект эха на всех каналах в радиусе 50 км"], correct: 0, points: 500 }
+            ],
+            'Классика аниме 90-х': [
+                { question: "Какой автомобиль водил Эйкити Оницука в аниме 'Great Teacher Onizuka'?", options: ["Nissan Fairlady Z", "Toyota Supra", "Suzuki Jimny", "Mitsubishi Lancer Evolution IV"], correct: 2, points: 100 },
+                { question: "Какое полное название организации NERV из 'Евангелиона'?", options: ["Центр тактического оружия ООН", "Агентство стратегического развития человечества", "Специальная исследовательская группа по внеземным угрозам", "Ни один из вариантов не является официальным полным названием"], correct: 3, points: 200 },
+                { question: "Какой редкий психологический термин описывает состояние Синдзи Икари в 'Евангелиона' при отказе от пилотажа EVA?", options: ["Кататонический ступор с элементами дереализации", "Активная регрессия к инфантильному состоянию", "Эскапизм через психосоматический паралич", "Синдром избегающего расстройства личности"], correct: 1, points: 300 },
+                { question: "Какой реальный исторический период является прототипом для мира 'Rurouni Kenshin'?", options: ["Эпоха Мэйдзи (1868-1912)", "Период Эдо (1603-1868)", "Реставрация Мэйдзи (1868-1889)", "Бакумацу (1853-1868)"], correct: 0, points: 400 },
+                { question: "Какой конкретный технологический протокол упоминается в 'Serial Experiments Lain' как основа сети 'Wired', предсказавший реальные технологии?", options: ["Протокол 'Schumann' на основе резонансов ионосферы", "Система 'Psi' использующая нейрокомпьютерные интерфейсы", "Протокол 'Протокол 7' (Protocol 7) — вымышленный предшественник интернета", "Технология 'EGO' (Электро-Голографический Обмен)"], correct: 2, points: 500 }
+            ],
+            'Современные аниме (2010-2024)': [
+                { question: "Какой элемент дизайна меча Танджиро в 'Demon Slayer' меняется при использовании разных дыхательных техник?", options: ["Цвет рукояти", "Узор на лезвии", "Цвет и форма гарды", "Ничего не меняется — визуальные эффекты отделены от меча"], correct: 3, points: 100 },
+                { question: "Какое ограничение имеет техника 'Бесконечность' Годзо в 'Jujutsu Kaisen' при постоянной активации?", options: ["Требует концентрации на шести объектах одновременно", "Автоматически отключается при использовании домена", "Не работает против атак с положительной энергией", "Не имеет ограничений при нормальных условиях"], correct: 3, points: 200 },
+                { question: "Какой из этих договоров Макимы в 'Chainsaw Man' НЕ существует?", options: ["Договор с президентом США", "Договор с будущим дьяволом", "Договор с дьяволом контроля", "Договор с дьяволом призраков"], correct: 3, points: 300 },
+                { question: "В 'Mob Psycho 100', какую конкретную психологическую концепцию нарушает способность Моба '???%', согласно анализу Ригэна?", options: ["Теория иерархии потребностей Маслоу", "Концепцию когнитивного диссонанса Фестингера", "Принцип гомеостаза психической энергии", "Трехкомпонентную структуру личности по Фрейду"], correct: 2, points: 400 },
+                { question: "В 'Vinland Saga', какой реальный исторический документ упоминается как источник философии Торфинна во второй части?", options: ["Сага об Эрике Рыжем", "Книга завоеваний (Lebor Gabála Érenn)", "Гнилая кожа (Morkinskinna)", "Хеймскрингла Снорри Стурлусона"], correct: 3, points: 500 }
+            ],
+            'Класс убийц': [
+                { question: "Какой предмет Коро-сенсей использует для демонстрации своей максимальной скорости в классе?", options: ["Школьную доску и мел", "Специальный спидометр из будущего", "Падающий лист бумаги", "Не демонстрирует — только теоретические расчеты"], correct: 2, points: 100 },
+                { question: "Какое реальное боевое искусство легло в основу стиля борьбы Нагисы Шиоты?", options: ["Крав мага (израильская система)", "Силат (индонезийское)", "Боевое самбо (российское)", "Не основано на реальном стиле — полностью вымышленное"], correct: 3, points: 200 },
+                { question: "Согласно лекциям Коро-сенсея, какой теоретический физический процесс мог бы позволить уничтожить Землю без нарушения закона сохранения энергии?", options: ["Каскадная аннигиляция через вакуумную поляризацию", "Термоядерная детонация с использованием дейтерия лунного происхождения", "Гравитационный коллапс через микроскопическую черную дыру", "Координатная сингулярность в пространстве-времени"], correct: 2, points: 300 },
+                { question: "Какой психологический феномен демонстрирует Карума Икуно через свою 'маску нормальности'?", options: ["Синдром Импостера в гипертрофированной форме", "Диссоциативное расстройство идентичности", "Алекситимия как защитный механизм", "Все варианты частично верны, но неполны"], correct: 3, points: 400 },
+                { question: "Какой конкретный философский парадокс иллюстрирует финальный выбор Коро между жизнью и выполнением миссии?", options: ["Парадокс Буриданова осла в этическом контексте", "Дилемма заключенного с неопределенным числом игроков", "Антиномия Канта о свободе и необходимости", "Эвтаназийный парадокс в утилитаризме"], correct: 3, points: 500 }
+            ],
+            'Блич': [
+                { question: "Как называется уникальная способность Рангику Мацумото, связанная с её сигаретами?", options: ["Энрэйкё (дымовая иллюзия)", "Хайен (пламенная сигарета)", "Нет уникальной способности — обычные сигареты", "Кемурё (дымовой гипноз)"], correct: 2, points: 100 },
+                { question: "Как называется техника Акаси Сэйдзиро, позволяющая ему предсказывать движения противника?", options: ["Змеиный глаз (Snake Eye)", "Императорский глаз (Emperor Eye)", "Орлиное зрение (Eagle Vision)", "Всевидящий глаз (Omniscient Eye)"], correct: 1, points: 200 },
+                { question: "Какой артефакт использовали для создания искусственных душ (модифицированных душ)?", options: ["Хогёку (Разрушающая сфера)", "Окэцу (Божественный сосуд)", "Санкэн Рэйсуй (Три священных веретена)", "Макё (Демоническое зеркало)"], correct: 0, points: 300 },
+                { question: "Кто был капитаном 5-го отряда Готэй 13 до Айдзэна?", options: ["Синдзи Хирако", "Сусуке Укитаке", "Каннэ Мономия", "Должность была вакантна"], correct: 0, points: 400 },
+                { question: "Какой редкий тип занапакто имеет Укитаке Дзюсиро, который является противоположностью занапакто Шунсуя Кёраку?", options: ["Занапакто двойного элемента (вода и лёд)", "Занапакто-близнец, активирующийся только в паре", "Занапакто исцеления, не способный к атаке", "Все варианты неверны — у Укитаке обычный занапакто"], correct: 1, points: 500 }
+            ],
+            'Хантер х Хантер': [
+                { question: "Какой основной тип Нена у Курапики?", options: ["Манипулятор", "Усилитель", "Специалист", "Изменение"], correct: 2, points: 100 },
+                { question: "Как называется техника Нена, которую использовал Неферпито для создания 'дворец удовольствий'?", options: ["Бесконечный дворец (Endless Palace)", "Умение создателя (Creator Ability)", "Неназванная техника — конкретного имени нет", "Дворец иллюзий (Illusion Palace)"], correct: 1, points: 200 },
+                { question: "Какой конкретный недостаток имеет способность 'Боги скорости' Киллуа?", options: ["Требует предварительной зарядки электричеством", "Может использоваться только 10 раз в день", "Вызывает временный паралич после использования", "Тратит память мышц, делая обычные движения медленнее"], correct: 3, points: 300 },
+                { question: "Какой философский концепт иллюстрирует система 'Условия и ограничения' в Нене?", options: ["Категорический императив Канта", "Теория игр Нэша", "Принцип равноценного обмена", "Утилитаризм Бентама"], correct: 2, points: 400 },
+                { question: "Какой редкий тип Нена демонстрирует Меруэм через способность 'Учёный'?", options: ["Специалист с элементами материализации", "Усилитель с возможностями специалиста", "Изменение с характеристиками материализации", "Чистый специалист без подкатегорий"], correct: 0, points: 500 }
+            ],
+            'Романтика аниме': [
+                { question: "В каком аниме главные герои встречаются только по средам в библиотеке?", options: ["Kimi ni Todoke", "Tonikawa", "Golden Time", "The Angel Next Door Spoils Me Rotten"], correct: 3, points: 100 },
+                { question: "Какой персонаж из 'Toradora!' имеет фобию к собакам из-за своего имени?", options: ["Таига Айсака", "Рюдзи Такасу", "Юсаку Китамура", "Ами Кавасима"], correct: 0, points: 200 },
+                { question: "В 'Clannad', сколько альтернативных вселенных показывается в истории Кё?", options: ["3 вселенные", "5 вселенных", "Только одна основная", "Бесконечное количество через теорию мира иллюзий"], correct: 0, points: 300 },
+                { question: "Какой уникальный ритуал используют для признания в любви в аниме 'Kaguya-sama: Love Is War'?", options: ["Игру 'Кто первый признается'", "Обмен подарками через посредника", "Публичное объявление через школьный радиоэфир", "Использование психологических манипуляций"], correct: 0, points: 400 },
+                { question: "В 'Your Lie in April', какой конкретный музыкальный термин описывает состояние Каоэли перед операцией?", options: ["Динамическое крещендо", "Темповое ритардандо", "Синкопированный ритм", "Полифоническая диссонансность"], correct: 1, points: 500 }
+            ]
+        };
+
+        // ======================= ПЕРЕМЕННЫЕ И СОСТОЯНИЕ =======================
+        let currentCategory = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let correctAnswers = 0;
+        let timeLeft = CONFIG.timePerQuestion;
+        let timerInterval = null;
+        let startTime = null;
+        let totalTime = 0;
+        let consecutiveCorrect = 0;
+        let maxCombo = 0;
+        let comboMultiplier = 1.0;
+
+        // ======================= ЭЛЕМЕНТЫ DOM =======================
+        const elements = {
+            categoriesScreen: document.getElementById('categories-screen'),
+            quizScreen: document.getElementById('quiz-screen'),
+            rulesScreen: document.getElementById('rules-screen'),
+            resultScreen: document.getElementById('result-screen'),
+            categoriesGrid: document.getElementById('categories-grid'),
+            questionElement: document.getElementById('question'),
+            optionsElement: document.getElementById('options'),
+            questionNumber: document.getElementById('question-number'),
+            pointsBadge: document.getElementById('points-badge'),
+            scoreElement: document.getElementById('score'),
+            categoryCount: document.getElementById('category-count'),
+            questionCount: document.getElementById('question-count'),
+            totalCorrect: document.getElementById('total-correct'),
+            timer: document.getElementById('timer'),
+            progress: document.getElementById('progress'),
+            nextBtn: document.getElementById('next-btn'),
+            backBtn: document.getElementById('back-btn'),
+            restartBtn: document.getElementById('restart-btn'),
+            startBtn: document.getElementById('start-btn'),
+            rulesBtn: document.getElementById('rules-btn'),
+            backFromRulesBtn: document.getElementById('back-from-rules-btn'),
+            playAgainBtn: document.getElementById('play-again-btn'),
+            changeCategoryBtn: document.getElementById('change-category-btn'),
+            timeUpMessage: document.getElementById('time-up-message'),
+            comboIndicator: document.getElementById('combo-indicator'),
+            comboCount: document.getElementById('combo-count'),
+            finalScore: document.getElementById('final-score'),
+            correctAnswersResult: document.getElementById('correct-answers'),
+            timeSpent: document.getElementById('time-spent'),
+            averageTime: document.getElementById('average-time'),
+            maxComboResult: document.getElementById('max-combo')
+        };
+
+        // ======================= ИНИЦИАЛИЗАЦИЯ =======================
+        function init() {
+            renderCategories();
+            setupEventListeners();
+            showScreen('categories');
+        }
+
+        // ======================= ОТОБРАЖЕНИЕ КАТЕГОРИЙ =======================
+        function renderCategories() {
+            elements.categoriesGrid.innerHTML = '';
+            const categories = Object.keys(quizData);
+            
+            categories.forEach(category => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.innerHTML = `
+                    <div class="category-name">${category}</div>
+                    <div class="category-count">${quizData[category].length} вопросов</div>
+                    <div>Сложность: ${getDifficulty(category)}</div>
+                `;
+                
+                card.addEventListener('click', () => selectCategory(category, card));
+                elements.categoriesGrid.appendChild(card);
+            });
+        }
+
+        function getDifficulty(category) {
+            const totalPoints = quizData[category].reduce((sum, q) => sum + q.points, 0);
+            const avg = totalPoints / quizData[category].length;
+            
+            if (avg <= 200) return 'Легкая';
+            if (avg <= 300) return 'Средняя';
+            return 'Сложная';
+        }
+
+        function selectCategory(category, card) {
+            // Убираем выделение у всех карточек
+            document.querySelectorAll('.category-card').forEach(c => {
+                c.classList.remove('selected');
+            });
+            
+            // Выделяем выбранную
+            card.classList.add('selected');
+            currentCategory = category;
+        }
+
+        // ======================= УПРАВЛЕНИЕ ЭКРАНАМИ =======================
+        function showScreen(screen) {
+            // Скрываем все экраны
+            elements.categoriesScreen.style.display = 'none';
+            elements.quizScreen.style.display = 'none';
+            elements.rulesScreen.style.display = 'none';
+            elements.resultScreen.style.display = 'none';
+            
+            // Показываем нужный экран
+            switch(screen) {
+                case 'categories':
+                    elements.categoriesScreen.style.display = 'block';
+                    break;
+                case 'quiz':
+                    elements.quizScreen.style.display = 'block';
+                    startQuiz();
+                    break;
+                case 'rules':
+                    elements.rulesScreen.style.display = 'block';
+                    break;
+                case 'result':
+                    elements.resultScreen.style.display = 'block';
+                    showResults();
+                    break;
+            }
+        }
+
+        // ======================= ВИКТОРИНА =======================
+        function startQuiz() {
+            if (!currentCategory) {
+                alert('Пожалуйста, выберите категорию!');
+                showScreen('categories');
+                return;
+            }
+            
+            // Сброс состояния
+            currentQuestionIndex = 0;
+            selectedOption = null;
+            timeLeft = CONFIG.timePerQuestion;
+            startTime = Date.now();
+            updateProgress();
+            loadQuestion();
+            startTimer();
+            updateStats();
+        }
+
+        function loadQuestion() {
+            const questions = quizData[currentCategory];
+            if (currentQuestionIndex >= questions.length) {
+                finishQuiz();
+                return;
+            }
+            
+            const question = questions[currentQuestionIndex];
+            elements.questionElement.textContent = question.question;
+            elements.pointsBadge.textContent = `${question.points} баллов`;
+            elements.questionNumber.textContent = `Вопрос ${currentQuestionIndex + 1} из ${questions.length}`;
+            
+            // Очищаем варианты ответов
+            elements.optionsElement.innerHTML = '';
+            
+            // Добавляем варианты ответов
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.innerHTML = `
+                    <span>${String.fromCharCode(65 + index)}.</span>
+                    <span>${option}</span>
+                `;
+                
+                optionElement.addEventListener('click', () => selectAnswer(index));
+                elements.optionsElement.appendChild(optionElement);
+            });
+            
+            // Сбрасываем состояние кнопок
+            elements.nextBtn.disabled = true;
+            selectedOption = null;
+            elements.timeUpMessage.style.display = 'none';
+            
+            updateStats();
+        }
+
+        function selectAnswer(optionIndex) {
+            if (selectedOption !== null) return;
+            
+            selectedOption = optionIndex;
+            
+            // Подсвечиваем выбранный вариант
+            document.querySelectorAll('.option').forEach((opt, idx) => {
+                opt.classList.remove('selected');
+                if (idx === optionIndex) {
+                    opt.classList.add('selected');
+                }
+            });
+            
+            elements.nextBtn.disabled = false;
+            
+            // Проверяем ответ
+            const question = quizData[currentCategory][currentQuestionIndex];
+            const isCorrect = optionIndex === question.correct;
+            
+            // Показываем правильный/неправильный ответ
+            document.querySelectorAll('.option').forEach((opt, idx) => {
+                opt.classList.remove('correct', 'incorrect');
+                
+                if (idx === question.correct) {
+                    opt.classList.add('correct');
+                } else if (idx === optionIndex && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            // Обновляем счет
+            if (isCorrect) {
+                consecutiveCorrect++;
+                if (consecutiveCorrect >= CONFIG.comboThreshold) {
+                    comboMultiplier = CONFIG.comboMultiplier;
+                    showCombo();
+                }
+                maxCombo = Math.max(maxCombo, consecutiveCorrect);
+                
+                const points = question.points * comboMultiplier;
+                score += points;
+                correctAnswers++;
+                
+                // Анимация добавления очков
+                elements.scoreElement.textContent = score;
+                elements.scoreElement.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    elements.scoreElement.style.transform = 'scale(1)';
+                }, 300);
+            } else {
+                consecutiveCorrect = 0;
+                comboMultiplier = 1.0;
+                hideCombo();
+            }
+            
+            updateStats();
+            stopTimer();
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            updateProgress();
+            loadQuestion();
+            resetTimer();
+        }
+
+        function finishQuiz() {
+            totalTime = Math.floor((Date.now() - startTime) / 1000);
+            stopTimer();
+            showScreen('result');
+        }
+
+        // ======================= ТАЙМЕР =======================
+        function startTimer() {
+            stopTimer();
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    timeUp();
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            stopTimer();
+            timeLeft = CONFIG.timePerQuestion;
+            updateTimerDisplay();
+            startTimer();
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            elements.timer.textContent = timeLeft;
+            elements.timer.className = 'timer';
+            
+            if (timeLeft <= 10) {
+                elements.timer.classList.add('danger');
+            } else if (timeLeft <= 30) {
+                elements.timer.classList.add('warning');
+            }
+        }
+
+        function timeUp() {
+            stopTimer();
+            elements.timeUpMessage.style.display = 'block';
+            consecutiveCorrect = 0;
+            comboMultiplier = 1.0;
+            hideCombo();
+            
+            // Автоматический переход через 2 секунды
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData[currentCategory].length) {
+                    updateProgress();
+                    loadQuestion();
+                    resetTimer();
+                } else {
+                    finishQuiz();
+                }
+            }, 2000);
+        }
+
+        // ======================= КОМБО-СИСТЕМА =======================
+        function showCombo() {
+            elements.comboCount.textContent = `×${comboMultiplier}`;
+            elements.comboIndicator.classList.add('combo-active');
+        }
+
+        function hideCombo() {
+            elements.comboIndicator.classList.remove('combo-active');
+        }
+
+        // ======================= ОБНОВЛЕНИЕ СТАТИСТИКИ =======================
+        function updateStats() {
+            elements.scoreElement.textContent = score;
+            elements.totalCorrect.textContent = correctAnswers;
+            elements.categoryCount.textContent = `${Object.keys(quizData).indexOf(currentCategory) + 1}/${Object.keys(quizData).length}`;
+            
+            if (currentCategory) {
+                elements.questionCount.textContent = `${currentQuestionIndex + 1}/${quizData[currentCategory].length}`;
+            }
+        }
+
+        function updateProgress() {
+            if (!currentCategory) return;
+            
+            const questions = quizData[currentCategory];
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            elements.progress.style.width = `${progress}%`;
+        }
+
+        function showResults() {
+            const totalQuestions = quizData[currentCategory].length;
+            const percentage = Math.round((correctAnswers / totalQuestions) * 100);
+            
+            elements.finalScore.textContent = `${score}/${totalQuestions * 500}`;
+            elements.correctAnswersResult.textContent = `${correctAnswers}/${totalQuestions}`;
+            elements.timeSpent.textContent = `${totalTime}с`;
+            elements.averageTime.textContent = totalQuestions > 0 ? `${Math.round(totalTime / totalQuestions)}с` : '0с';
+            elements.maxComboResult.textContent = maxCombo;
+            
+            // Сброс для следующей игры
+            score = 0;
+            correctAnswers = 0;
+            consecutiveCorrect = 0;
+            maxCombo = 0;
+            comboMultiplier = 1.0;
+            totalTime = 0;
+        }
+
+        // ======================= ОБРАБОТЧИКИ СОБЫТИЙ =======================
+        function setupEventListeners() {
+            // Кнопки на экране категорий
+            elements.startBtn.addEventListener('click', () => showScreen('quiz'));
+            elements.rulesBtn.addEventListener('click', () => showScreen('rules'));
+            
+            // Кнопки на экране правил
+            elements.backFromRulesBtn.addEventListener('click', () => showScreen('categories'));
+            
+            // Кнопки на экране викторины
+            elements.nextBtn.addEventListener('click', nextQuestion);
+            elements.backBtn.addEventListener('click', () => showScreen('categories'));
+            elements.restartBtn.addEventListener('click', () => {
+                if (confirm('Начать викторину заново? Текущий прогресс будет потерян.')) {
+                    currentQuestionIndex = 0;
+                    score = 0;
+                    correctAnswers = 0;
+                    startQuiz();
+                }
+            });
+            
+            // Кнопки на экране результатов
+            elements.playAgainBtn.addEventListener('click', () => {
+                showScreen('categories');
+                renderCategories();
+            });
+            
+            elements.changeCategoryBtn.addEventListener('click', () => {
+                showScreen('categories');
+                renderCategories();
+            });
+            
+            // Выбор категории при загрузке
+            document.querySelectorAll('.category-card')[0]?.click();
+        }
+
+        // ======================= ЗАПУСК ПРИ ЗАГРУЗКЕ =======================
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
